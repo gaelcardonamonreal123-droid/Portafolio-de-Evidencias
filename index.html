@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portafolio · Tópicos de Calidad de Software · UPSLP</title>
+    <meta name="description" content="Portafolio académico — Gael Cardona Monreal — UPSLP">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+        :root {
+            --bg: #050507;
+            --bge: #0c0d12;
+            --bgs: #14161f;
+            --sur: rgba(255, 255, 255, 0.03);
+            --surs: rgba(255, 255, 255, 0.07);
+            --bor: rgba(255, 255, 255, 0.08);
+            --bors: rgba(255, 255, 255, 0.04);
+            --accent: #0071e3;
+            --accent-glow: rgba(0, 113, 227, 0.15);
+            --accent2: #6366f1;
+            --upslp-500: #2563eb;
+            --upslp-300: #60a5fa;
+            --t1: #f5f5f7;
+            --t2: #94a3b8;
+            --t3: #64748b;
+            --ambar: #ff9f0a;
+            --verde: #34d399;
+            --rl: 24px;
+            --rm: 16px;
+            --rs: 12px;
+            --nh: 64px;
+            --font: 'Geist', -apple-system, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+            --sl: 0 30px 60px rgba(0,0,0,0.8);
+            --sm: 0 12px 30px rgba(0,0,0,0.5);
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --tf: 0.3s var(--ease);
+            --nav: rgba(5, 5, 7, 0.75);
+        }
+
+        [data-theme=light] {
+            --bg: #f8fafc;
+            --bge: #ffffff;
+            --bgs: #f1f5f9;
+            --sur: rgba(0, 0, 0, 0.02);
+            --surs: rgba(0, 0, 0, 0.05);
+            --bor: rgba(0, 0, 0, 0.06);
+            --bors: rgba(0, 0, 0, 0.03);
+            --accent: #0066cc;
+            --accent-glow: rgba(0, 102, 204, 0.08);
+            --t1: #0f172a;
+            --t2: #475569;
+            --t3: #94a3b8;
+            --nav: rgba(248, 250, 252, 0.8);
+            --sl: 0 30px 60px rgba(15,23,42,0.08);
+            --sm: 0 12px 30px rgba(15,23,42,0.04);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--bg); }
+        body { font-family: var(--font); background: var(--bg); color: var(--t1); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background var(--tf), color var(--tf); }
+        
+        .glow-bg { position: absolute; top: -10%; left: 50%; transform: translateX(-50%); width: 80%; height: 600px; background: radial-gradient(circle, rgba(37,99,235,0.08) 0%, rgba(99,102,241,0.03) 50%, transparent 100%); pointer-events: none; z-index: 1; }
+        
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+        section { padding: 120px 0; position: relative; }
+        @media(max-width:900px){ section { padding: 80px 0; } }
+
+        h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--t1); }
+        p { color: var(--t2); }
+
+        .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--upslp-300); background: var(--sur); border: 1px solid var(--bor); padding: 6px 14px; border-radius: 100px; backdrop-filter: blur(6px); }
+        [data-theme=light] .eyebrow { color: var(--accent); }
+        .eyebrow .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+        .section-head { max-width: 640px; margin-bottom: 64px; }
+        .section-head h2 { font-size: clamp(28px, 4.5vw, 42px); font-weight: 800; margin: 16px 0; background: linear-gradient(180deg, var(--t1) 0%, rgba(var(--t1), 0.7) 100%); -webkit-background-clip: text; }
+        .section-head p { font-size: 16px; color: var(--t2); line-height: 1.6; }
+
+        /* NAVBAR FLOTANTE */
+        .navbar { position: fixed; top: 16px; left: 0; right: 0; height: var(--nh); z-index: 1000; transition: transform 0.4s var(--ease); }
+        .nav-inner { max-width: 760px; margin: 0 auto; background: var(--nav); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid var(--bor); border-radius: 100px; padding: 0 16px 0 20px; height: 100%; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--sm); }
+        .nav-brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+        .nav-brand .crest { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; }
+        .nav-brand .crest svg { width: 14px; height: 14px; color: #fff; }
+        .nav-brand .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .nav-brand .brand-text small { font-size: 10px; color: var(--t3); font-weight: 400; }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+        .theme-toggle, .menu-trigger { width: 36px; height: 36px; border-radius: 50%; background: var(--sur); border: 1px solid var(--bor); display: flex; align-items: center; justify-content: center; transition: var(--tf); position: relative; }
+        .theme-toggle:hover, .menu-trigger:hover { background: var(--surs); border-color: var(--t3); }
+        .theme-toggle svg { width: 15px; height: 15px; position: absolute; transition: opacity .3s, transform .3s; }
+        .theme-toggle .icon-sun { opacity: 0; transform: scale(0.6); color: var(--ambar); }
+        .theme-toggle .icon-moon { opacity: 1; transform: scale(1); color: var(--t2); }
+        [data-theme=light] .theme-toggle .icon-sun { opacity: 1; transform: scale(1); }
+        [data-theme=light] .theme-toggle .icon-moon { opacity: 0; transform: scale(0.6); }
+
+        .menu-trigger { flex-direction: column; gap: 3.5px; }
+        .menu-trigger span { width: 14px; height: 1.5px; background: var(--t1); border-radius: 1px; transition: var(--tf); }
+        .menu-trigger.open span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+        .menu-trigger.open span:nth-child(2) { opacity: 0; }
+        .menu-trigger.open span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+
+        .dropdown-menu { position: absolute; top: calc(100% + 10px); right: 0; background: var(--bge); border: 1px solid var(--bor); box-shadow: var(--sl); border-radius: var(--rm); padding: 8px; min-width: 200px; display: none; opacity: 0; transform: translateY(-8px); transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); }
+        .dropdown-menu.show { display: block; opacity: 1; transform: translateY(0); }
+        .dropdown-menu a { display: flex; align-items: center; padding: 10px 14px; font-size: 13px; font-weight: 500; color: var(--t2); border-radius: var(--rs); transition: var(--tf); }
+        .dropdown-menu a:hover { background: var(--sur); color: var(--t1); }
+
+        /* BUTTONS PREMIUM */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font); font-weight: 500; font-size: 14px; padding: 12px 24px; border-radius: 100px; transition: var(--tf); white-space: nowrap; position: relative; overflow: hidden; }
+        .btn-primary { background: var(--t1); color: var(--bg); box-shadow: 0 4px 20px rgba(255,255,255,0.05); }
+        [data-theme=light] .btn-primary { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,255,255,0.1); filter: brightness(0.95); }
+        .btn-ghost { background: var(--sur); border: 1px solid var(--bor); color: var(--t1); backdrop-filter: blur(10px); }
+        .btn-ghost:hover { background: var(--surs); border-color: var(--t2); transform: translateY(-1px); }
+
+        /* HERO STARTER SECTOR */
+        .hero { min-height: 95vh; display: flex; align-items: center; padding-top: calc(var(--nh) + 40px); background: radial-gradient(circle at 90% 10%, rgba(99,102,241,0.04), transparent 40%), radial-gradient(circle at 10% 80%, rgba(0,113,227,0.04), transparent 40%); }
+        .hero-inner { display: grid; grid-template-columns: 1.1fr 0.9fr; align-items: center; gap: 64px; width: 100%; }
+        @media(max-width:980px){ .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 48px; } .hero-actions { justify-content: center; } }
+        .hero-copy h1 { font-size: clamp(38px, 6vw, 64px); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; margin: 24px 0; background: linear-gradient(to bottom, var(--t1) 40%, rgba(var(--t1), 0.7) 100%); }
+        .hero-copy h1 .accent-line { display: block; background: linear-gradient(135deg, #fff 30%, var(--upslp-300) 70%, var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        [data-theme=light] .hero-copy h1 .accent-line { background: linear-gradient(135deg, var(--t1) 30%, var(--accent) 70%, var(--accent2)); -webkit-background-clip: text; }
+        .hero-copy .lead { font-size: 17px; color: var(--t2); max-width: 500px; margin-bottom: 36px; line-height: 1.6; }
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+        /* RING METRIC */
+        .quality-ring-wrap { display: flex; align-items: center; justify-content: center; position: relative; }
+        .quality-ring { width: 260px; height: 260px; filter: drop-shadow(0 0 30px var(--accent-glow)); }
+        .quality-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .quality-ring .ring-bg { fill: none; stroke: var(--bor); stroke-width: 8; }
+        .quality-ring .ring-fg { fill: none; stroke: url(#ringGradient); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 880; stroke-dashoffset: 220; }
+        .quality-ring-label { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .quality-ring-label .num { font-size: 54px; font-weight: 700; color: var(--t1); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+        .quality-ring-label .lbl { font-size: 12px; font-weight: 500; color: var(--t3); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* GLASS PANELS & CARDS */
+        .card-panel { background: var(--bge); border: 1px solid var(--bor); border-radius: var(--rl); padding: 40px; box-shadow: var(--sl); position: relative; overflow: hidden; transition: border-color var(--tf), box-shadow var(--tf); }
+        .card-panel:hover { border-color: rgba(255, 255, 255, 0.15); }
+        [data-theme=light] .card-panel:hover { border-color: rgba(0,0,0,0.12); }
+
+        /* PROFILE DESIGN */
+        .about-box { display: grid; grid-template-columns: 220px 1fr; gap: 48px; align-items: center; }
+        @media(max-width:820px){ .about-box { grid-template-columns: 1fr; text-align: center; gap: 32px; } .avatar-placeholder { margin: 0 auto; } }
+        .avatar-placeholder { width: 180px; height: 180px; border-radius: 32px; background: var(--bgs); border: 1px dashed var(--bor); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--t3); font-size: 12px; gap: 12px; transition: var(--tf); position: relative; overflow: hidden; }
+        .avatar-placeholder:hover { border-color: var(--t2); color: var(--t2); }
+        .about-info h3 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+        .about-info h4 { font-size: 14px; color: var(--accent); font-weight: 500; margin-bottom: 20px; font-family: var(--mono); }
+        .about-info p { font-size: 15px; color: var(--t2); line-height: 1.7; }
+
+        .meta-text { font-size: 18px; color: var(--t1); line-height: 1.6; font-weight: 400; }
+
+        /* SKILLS ARCHITECTURE */
+        .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        @media(max-width:760px){ .skills-grid { grid-template-columns: 1fr; } }
+        .skill-card { background: var(--sur); border: 1px solid var(--bor); border-radius: var(--rm); padding: 20px 24px; transition: var(--tf); }
+        .skill-card:hover { background: var(--surs); border-color: var(--t3); transform: translateY(-2px); }
+        .skill-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 500; font-size: 14px; color: var(--t1); }
+        .skill-bar { height: 4px; background: rgba(255,255,255,0.05); border-radius: 100px; overflow: hidden; }
+        [data-theme=light] .skill-bar { background: rgba(0,0,0,0.05); }
+        .skill-fill { height: 100%; background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%); border-radius: 100px; width: 0%; transition: width 1.2s var(--ease); }
+
+        /* PROJECT MEDIA INCORPORATION */
+        .project-subsections { display: flex; flex-direction: column; gap: 48px; margin-top: 48px; }
+        .model-container, .venn-container { width: 100%; min-height: 400px; background: var(--bgs); border: 1px solid var(--bor); border-radius: var(--rl); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+        .model-container img, .venn-container img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.95); transition: filter var(--tf); }
+        .model-container img:hover, .venn-container img:hover { filter: brightness(1.05); }
+        
+        .wireframes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        @media(max-width:640px){ .wireframes-grid { grid-template-columns: 1fr; } }
+        .wireframe-thumb { aspect-ratio: 16/11; background: var(--bgs); border: 1px solid var(--bor); border-radius: var(--rm); cursor: pointer; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; transition: var(--tf); box-shadow: var(--sm); }
+        .wireframe-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.4s var(--ease); }
+        .wireframe-thumb:hover { border-color: var(--t2); transform: scale(1.015); }
+        .wireframe-thumb:hover img { transform: scale(1.02); }
+        .wireframe-meta { position: absolute; bottom: 0; left: 0; right: 0; padding: 14px; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); color: #fff; font-size: 12px; font-weight: 500; opacity: 0; transition: opacity 0.3s; }
+        .wireframe-thumb:hover .wireframe-meta { opacity: 1; }
+
+        .iframe-wrap { width: 100%; aspect-ratio: 16/10; border-radius: var(--rm); overflow: hidden; border: 1px solid var(--bor); background: #000; margin-top: 24px; box-shadow: var(--sl); }
+        .iframe-wrap iframe { width: 100%; height: 100%; border: none; }
+
+        /* ORIGINAL COMPONENT PRESERVATION */
+        .evidence-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        @media(max-width:1080px){ .evidence-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media(max-width:640px){ .evidence-grid { grid-template-columns: 1fr; } }
+        .evidence-card { border-radius: var(--rl); border: 1px solid var(--bor); padding: 32px; background: var(--bge); display: flex; flex-direction: column; transition: var(--tf); box-shadow: var(--sm); }
+        .evidence-card:hover { border-color: var(--t3); transform: translateY(-4px); box-shadow: var(--sl); }
+        .ev-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+        .ev-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--sur); border: 1px solid var(--bor); }
+        .ev-icon svg { width: 18px; height: 18px; color: var(--accent); }
+        .status-badge { font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 4px 10px; border-radius: 100px; text-transform: uppercase; }
+        .status-badge.completada { color: var(--verde); background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.15); }
+        .evidence-card h3 { font-size: 18px; margin-bottom: 12px; font-weight: 600; }
+        .evidence-card p { font-size: 14px; color: var(--t2); margin-bottom: 24px; line-height: 1.6; }
+        .ev-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--bors); }
+        .ev-link { font-size: 13px; font-weight: 600; color: var(--accent); }
+        .ev-link:hover { text-decoration: underline; }
+
+        /* CONTACT CARD LAYOUT */
+        .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        @media(max-width:900px){ .contact-grid { grid-template-columns: 1fr; } }
+        .contact-card { background: var(--sur); border: 1px solid var(--bor); border-radius: var(--rm); padding: 24px; display: flex; flex-direction: column; gap: 8px; transition: var(--tf); }
+        .contact-card:hover { background: var(--surs); border-color: var(--t2); }
+        .contact-card h4 { font-size: 12px; color: var(--t3); text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--mono); }
+        .contact-card .val { font-size: 15px; font-weight: 600; color: var(--t1); word-break: break-all; }
+        .copy-btn { align-self: flex-start; margin-top: 12px; padding: 6px 14px; border-radius: 100px; background: var(--bge); border: 1px solid var(--bor); font-size: 11px; font-weight: 500; color: var(--t2); display: inline-flex; align-items: center; gap: 6px; transition: var(--tf); }
+        .copy-btn:hover { color: var(--t1); border-color: var(--t2); background: var(--bgs); }
+
+        /* IMMERSIVE MODAL LIGHTBOX */
+        .lightbox { position: fixed; inset: 0; background: rgba(5,5,7,0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 10000; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.4s var(--ease); }
+        .lightbox.show { display: flex; opacity: 1; }
+        .lightbox-container { position: relative; max-width: 80%; max-height: 85%; display: flex; flex-direction: column; align-items: center; }
+        .lightbox-content { max-width: 100%; max-height: 75vh; border-radius: var(--rm); border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--sl); object-fit: contain; }
+        .lightbox-caption { color: var(--t1); margin-top: 16px; font-weight: 500; font-size: 15px; }
+        .lightbox-close { position: absolute; top: -48px; right: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--sur); border: 1px solid var(--bor); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: var(--tf); }
+        .lightbox-close:hover { background: var(--surs); }
+
+        /* HUD FLOATING TOAST */
+        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--bge); border: 1px solid var(--bor); box-shadow: var(--sl); padding: 12px 24px; border-radius: 100px; z-index: 9999; font-size: 13px; font-weight: 500; opacity: 0; transition: transform 0.3s var(--ease), opacity 0.3s var(--ease); pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+
+    <div class="glow-bg"></div>
+
+    <!-- NAVBAR PREMIUM FLOTANTE -->
+    <header class="navbar" id="mainHeader">
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <div class="crest">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <div class="brand-text">
+                    <span>Gael Cardona Monreal</span>
+                    <small>Portafolio Profesional</small>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+                    <svg class="icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    <svg class="icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                </button>
+                <button class="menu-trigger" id="menuTrigger" aria-label="Abrir menú">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <nav class="dropdown-menu" id="dropdownMenu">
+                    <a href="#inicio">Inicio</a>
+                    <a href="#sobre-mi">Sobre mí</a>
+                    <a href="#meta">Meta Profesional</a>
+                    <a href="#habilidades">Habilidades</a>
+                    <a href="#proyecto">Proyecto</a>
+                    <a href="#evidencias">Evidencias</a>
+                    <a href="#contacto">Contacto</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="inicio" class="hero">
+        <div class="container">
+            <div class="hero-inner">
+                <div class="hero-copy">
+                    <div class="eyebrow"><span class="dot"></span>Tópicos de Calidad de Software</div>
+                    <h1>Ingeniería en <span class="accent-line">Sistemas Inteligentes</span></h1>
+                    <p class="lead">Portafolio institucional enfocado en la reingeniería de sistemas, metodologías de aseguramiento de calidad y optimización de plataformas.</p>
+                    <div class="hero-actions">
+                        <a href="#proyecto" class="btn btn-primary">Ver Proyecto</a>
+                        <a href="#evidencias" class="btn btn-ghost">Explorar Evidencias</a>
+                    </div>
+                </div>
+                <div class="quality-ring-wrap">
+                    <div class="quality-ring">
+                        <svg viewBox="0 0 300 300">
+                            <defs>
+                                <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="var(--accent)"/>
+                                    <stop offset="100%" stop-color="var(--accent2)"/>
+                                </linearGradient>
+                            </defs>
+                            <circle class="ring-bg" cx="150" cy="150" r="135"/>
+                            <circle class="ring-fg" cx="150" cy="150" r="135"/>
+                        </svg>
+                        <div class="quality-ring-label">
+                            <div class="num">100%</div>
+                            <div class="lbl">Métricas de Calidad</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOBRE MÍ SECTION -->
+    <section id="sobre-mi">
+        <div class="container">
+            <div class="section-head">
+                <div class="eyebrow"><span class="dot"></span>Perfil</div>
+                <h2>Sobre mí</h2>
+            </div>
+            <div class="card-panel">
+                <div class="about-box">
+                    <div class="avatar-placeholder">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"/></svg>
+                        <span>Fotografía de Perfil</span>
+                    </div>
+                    <div class="about-info">
+                        <h3>Gael Cardona Monreal</h3>
+                        <h4>Estudiante de Ingeniería en Sistemas Inteligentes · UPSLP</h4>
+                        <p>Soy Gael Cardona Monreal, estudiante de Ingeniería en Sistemas Inteligentes de la Universidad Politécnica de San Luis Potosí. Me apasiona el desarrollo de software, el diseño de interfaces modernas, la programación y la creación de soluciones tecnológicas que mejoren la experiencia de los usuarios. Disfruto aprender nuevas tecnologías, resolver problemas mediante programación y desarrollar proyectos innovadores aplicando buenas prácticas de calidad y diseño de software.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- META PROFESIONAL SECTION -->
+    <section id="meta">
+        <div class="container">
+            <div class="section-head">
+                <div class="eyebrow"><span class="dot"></span>Objetivos</div>
+                <h2>Meta Profesional</h2>
+            </div>
+            <div class="card-panel">
+                <p class="meta-text">Mi objetivo es convertirme en un ingeniero especializado en desarrollo de software e inteligencia artificial, desarrollando aplicaciones modernas, intuitivas y de alta calidad que generen un impacto positivo mediante el uso de tecnologías innovadoras y buenas prácticas de ingeniería de software.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HABILIDADES SECTION -->
+    <section id="habilidades">
+        <div class="container">
+            <div class="section-head">
+                <div class="eyebrow"><span class="dot"></span>Competencias</div>
+                <h2>Habilidades</h2>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-card">
+                    <div class="skill-head"><span>Programación</span><span>90%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="90%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>HTML5</span><span>95%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="95%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>CSS3</span><span>90%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="90%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>JavaScript</span><span>85%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="85%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>Diseño UI/UX</span><span>95%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="95%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>Calidad de Software</span><span>85%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="85%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>Diseño de Software</span><span>88%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="88%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>Bases de Datos</span><span>80%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="80%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>Git y GitHub</span><span>85%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="85%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>Trabajo en Equipo</span><span>95%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="95%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>Resolución de Problemas</span><span>90%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="90%"></div></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-head"><span>Pensamiento Analítico</span><span>92%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="92%"></div></div>
+                </div>
+                <div class="skill-card" style="grid-column: span 2;">
+                    <div class="skill-head"><span>Aprendizaje Autónomo</span><span>95%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" data-pct="95%"></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROYECTO MAIN & SUBSECTIONS -->
+    <section id="proyecto">
+        <div class="container">
+            <div class="section-head">
+                <div class="eyebrow"><span class="dot"></span>Core</div>
+                <h2>Proyecto Universitario</h2>
+                <p>Reingeniería del ecosistema y arquitectura del autoservicio institucional.</p>
+            </div>
+
+            <div class="card-panel" style="margin-bottom: 32px;">
+                <h3 style="margin-bottom:16px; font-size:22px;">Optimización Operativa: Self-Service UPSLP</h3>
+                <p style="color:var(--t2); line-height:1.7; margin-bottom:16px;">El presente proyecto está enfocado en la reingeniería y optimización del sistema institucional Self-Service, con el objetivo de simplificar y agilizar la experiencia de usuario (UX) en la gestión de actividades académicas y administrativas esenciales, tales como la consulta de calendarios, calificaciones y el estado de pagos.</p>
+                <p style="color:var(--t2); line-height:1.7;">La implementación de esta solución tecnológica optimizará de manera directa la experiencia de la comunidad estudiantil, proyectando una futura expansión hacia el cuerpo docente. Entre los principales beneficios operativos e institucionales se encuentran la mitigación de la saturación del sistema en periodos de alta demanda, la transición de un sitio web tradicional hacia una aplicación móvil nativa y, en consecuencia, una reducción significativa en los tiempos de gestión del usuario.</p>
+            </div>
+
+            <div class="project-subsections">
+                <!-- Modelo Self Service -->
+                <div>
+                    <h3 style="margin-bottom: 20px; font-size:18px;">Modelo del Sistema Self Service</h3>
+                    <div class="model-container">
+                        <img src="Screenshot 2026-07-04 221538.png" alt="Modelo del Sistema Self Service" onclick="openLightbox(this.src, 'Modelo del Sistema Self Service')">
+                    </div>
+                </div>
+
+                <!-- Diagrama de Venn -->
+                <div>
+                    <h3 style="margin-bottom: 20px; font-size:18px;">Diagrama de Venn</h3>
+                    <div class="venn-container">
+                        <img src="Screenshot 2026-07-04 221538.png" alt="Diagrama de Venn" onclick="openLightbox(this.src, 'Diagrama de Venn')">
+                    </div>
+                    <p style="color:var(--t2); font-size:14px; line-height:1.6; margin-top:16px;">El diagrama anterior representa analíticamente las intersecciones operativas de los perfiles de usuario (Estudiantes, Docentes y Administradores) dentro del nuevo ecosistema unificado de servicios, garantizando control de accesos segregados y concurrencia optimizada.</p>
+                </div>
+
+                <!-- Wireframes -->
+                <div>
+                    <h3 style="margin-bottom: 20px; font-size:18px;">Wireframes de la Interfaz</h3>
+                    <div class="wireframes-grid">
+                        <div class="wireframe-thumb" onclick="openLightbox('Screenshot 2026-07-04 223857.png', 'Módulo de Acceso Unificado / Login')">
+                            <img src="Screenshot 2026-07-04 223857.png" alt="Wireframe Sistema de Acceso">
+                            <div class="wireframe-meta">Módulo de Acceso Unificado</div>
+                        </div>
+                        <div class="wireframe-thumb" onclick="openLightbox('Screenshot 2026-07-04 224010.png', 'Dashboard Principal de Autogestión')">
+                            <img src="Screenshot 2026-07-04 224010.png" alt="Wireframe Dashboard Principal">
+                            <div class="wireframe-meta">Dashboard Principal de Autogestión</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prototipo Figma -->
+                <div>
+                    <h3 style="margin-bottom: 20px; font-size:18px;">Prototipo Interactivo</h3>
+                    <div class="card-panel">
+                        <p style="font-size:14px; color:var(--t2); margin-bottom:24px;">Explora el flujo interactivo de alta fidelidad simulando los procesos nativos de la aplicación móvil.</p>
+                        <a href="https://shown-gala-82294851.figma.site/" target="_blank" class="btn btn-primary">Abrir Prototipo en Figma</a>
+                        
+                        <div class="iframe-wrap">
+                            <iframe src="https://shown-gala-82294851.figma.site/" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- EVIDENCIAS SECTION -->
+    <section id="evidencias">
+        <div class="container">
+            <div class="section-head">
+                <div class="eyebrow"><span class="dot"></span>Entregables</div>
+                <h2>Evidencias del Curso</h2>
+            </div>
+            <div class="evidence-grid">
+                <div class="evidence-card">
+                    <div class="ev-top">
+                        <div class="ev-icon">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <span class="status-badge completada">Completada</span>
+                    </div>
+                    <h3>E1: Plan de Aseguramiento de Calidad</h3>
+                    <p>Definición de estándares de código, revisiones por pares y modelado de pruebas unitarias para el sistema.</p>
+                    <div class="ev-foot">
+                        <span style="font-size:11px; color:var(--t3); font-family:var(--mono);">Métrica: IEEE 730</span>
+                        <a href="#" class="ev-link">Leer →</a>
+                    </div>
+                </div>
+                <div class="evidence-card">
+                    <div class="ev-top">
+                        <div class="ev-icon">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 3.055A9.003 9.003 0 1020.945 13H11V3.055z"/><path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+                        </div>
+                        <span class="status-badge completada">Completada</span>
+                    </div>
+                    <h3>E2: Reporte de Pruebas de Carga</h3>
+                    <p>Simulación de concurrencia de accesos para validar la resiliencia y mitigación del cuello de botella.</p>
+                    <div class="ev-foot">
+                        <span style="font-size:11px; color:var(--t3); font-family:var(--mono);">Métrica: Concurrencia</span>
+                        <a href="#" class="ev-link">Leer →</a>
+                    </div>
+                </div>
+                <div class="evidence-card">
+                    <div class="evidence-card">
+                        <div class="ev-top">
+                            <div class="ev-icon">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                            </div>
+                            <span class="status-badge completada">Completada</span>
+                        </div>
+                        <h3>E3: Repositorio con Buenas Prácticas</h3>
+                        <p>Implementación del pipeline de Integración Continua (CI/CD) para análisis estático de código.</p>
+                        <div class="ev-foot">
+                            <span style="font-size:11px; color:var(--t3); font-family:var(--mono);">Herramienta: Linter</span>
+                            <a href="#" class="ev-link">Leer →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACTO SECTION -->
+    <section id="contacto">
+        <div class="container">
+            <div class="section-head">
+                <div class="eyebrow"><span class="dot"></span>Canales</div>
+                <h2>Contacto</h2>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h4>📧 Correo Electrónico</h4>
+                    <div class="val" id="emailVal">iphonegael047@gmail.com</div>
+                    <button class="copy-btn" onclick="copyText('iphonegael047@gmail.com')">Copiar Correo</button>
+                </div>
+                <div class="contact-card">
+                    <h4>📱 Teléfono</h4>
+                    <div class="val" id="phoneVal">444 542 2768</div>
+                    <button class="copy-btn" onclick="copyText('444 542 2768')">Copiar Teléfono</button>
+                </div>
+                <div class="contact-card">
+                    <h4>👤 Redes Sociales</h4>
+                    <div class="val">Gael Monreal</div>
+                    <span style="font-size:12px; color:var(--t3); margin-top:auto; font-family:var(--mono);">LinkedIn / GitHub</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIGHTBOX MODAL RE-INGENIERÍA -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-container">
+            <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+            <img class="lightbox-content" id="lightboxImg" src="" alt="Vista Expandida">
+            <div class="lightbox-caption" id="lightboxText"></div>
+        </div>
+    </div>
+
+    <!-- HUD TOAST -->
+    <div class="toast" id="toast">Copiado al portapapeles con éxito.</div>
+
+    <script>
+        // Controlador de Scroll Inteligente para Navbar
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            const header = document.getElementById('mainHeader');
+            if (currentScroll > 100 && currentScroll > lastScroll) {
+                header.style.transform = 'translateY(-100px)';
+            } else {
+                header.style.transform = 'translateY(0)';
+            }
+            lastScroll = currentScroll;
+        });
+
+        // Alternancia de Tema Claro/Oscuro
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+        });
+
+        // Menú Desplegable con Microinteracciones
+        const menuTrigger = document.getElementById('menuTrigger');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+        
+        menuTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuTrigger.classList.toggle('open');
+            dropdownMenu.classList.toggle('show');
+        });
+
+        document.addEventListener('click', () => {
+            menuTrigger.classList.remove('open');
+            dropdownMenu.classList.remove('show');
+        });
+
+        dropdownMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                menuTrigger.classList.remove('open');
+                dropdownMenu.classList.remove('show');
+            });
+        });
+
+        // Observador de Barras de Progreso
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting){
+                    if(entry.target.classList.contains('skill-fill')){
+                        entry.target.style.width = entry.target.getAttribute('data-pct');
+                    }
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.skill-fill').forEach(bar => observer.observe(bar));
+
+        // Lightbox Pro y Versátil
+        function openLightbox(src, title) {
+            const lb = document.getElementById('lightbox');
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxText').innerText = title;
+            lb.classList.add('show');
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('show');
+        }
+
+        // Clip HUD Handler
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => { toast.classList.remove('show'); }, 2500);
+            });
+        }
+    </script>
+</body>
+</html>
